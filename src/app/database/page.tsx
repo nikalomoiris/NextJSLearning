@@ -1,0 +1,50 @@
+import Link from "next/link";
+import { ConceptCard } from "@/components/concept-card";
+import { DatabaseNotesDemo } from "@/components/database-notes-demo";
+import { getAllNotes } from "@/lib/database";
+
+export default function DatabasePage() {
+  const notes = getAllNotes();
+
+  return (
+    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+      <Link href="/" className="text-sm font-medium text-sky-700 hover:text-sky-900">
+        Back home
+      </Link>
+
+      <header className="mt-4 rounded-3xl border border-sky-100 bg-gradient-to-br from-white via-sky-50 to-cyan-100 p-6 shadow-sm sm:p-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-700">
+          SQLite CRUD Lesson
+        </p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
+          Durable server-side data with a tiny database
+        </h1>
+        <p className="mt-4 max-w-3xl text-base text-slate-700 sm:text-lg">
+          This page reads notes directly from SQLite on the server, then a client
+          component updates them through Route Handlers.
+        </p>
+      </header>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+        <ConceptCard
+          title="How the data flows"
+          description="This is the full-stack version of the earlier in-memory and localStorage examples."
+        >
+          <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-700">
+            <li>The server page calls getAllNotes() from src/lib/database.ts.</li>
+            <li>The browser form sends POST, PATCH, and DELETE requests.</li>
+            <li>Route Handlers change SQLite rows and return JSON.</li>
+            <li>The client updates the UI from the returned data.</li>
+          </ol>
+        </ConceptCard>
+
+        <ConceptCard
+          title="Interactive CRUD demo"
+          description="Create, update, and delete rows that persist outside the browser."
+        >
+          <DatabaseNotesDemo initialNotes={notes} />
+        </ConceptCard>
+      </div>
+    </main>
+  );
+}
