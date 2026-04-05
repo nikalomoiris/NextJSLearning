@@ -26,6 +26,12 @@ export default async function Home() {
         </p>
         <div className="mt-6 flex flex-wrap gap-3 text-sm font-medium">
           <Link
+            href="/ui"
+            className="rounded-xl border border-indigo-300 bg-indigo-50 px-4 py-2 text-indigo-900 hover:border-indigo-500"
+          >
+            UI patterns lab
+          </Link>
+          <Link
             href="/auth"
             className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-emerald-900 hover:border-emerald-500"
           >
