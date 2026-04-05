@@ -1,26 +1,45 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { getThemeTokens, type UiTheme } from "./theme";
 
-type CarouselDemoProps = {
-  theme: UiTheme;
+export type CarouselSlide = {
+  id: string;
+  title: string;
+  description: string;
+  accent?: string;
+  badge?: string;
+  href?: string;
+  hrefLabel?: string;
 };
 
-const carouselSlides = [
+type CarouselDemoProps = {
+  theme: UiTheme;
+  title?: string;
+  subtitle?: string;
+  ariaLabel?: string;
+  autoRotateMs?: number;
+  slides?: CarouselSlide[];
+};
+
+const carouselSlides: CarouselSlide[] = [
   {
+    id: "usage-analytics",
     title: "Usage Analytics",
     description:
       "A compact card-style slide that works well in dashboards with limited space.",
     accent: "from-cyan-500 to-sky-600",
   },
   {
+    id: "team-activity",
     title: "Team Activity",
     description:
       "Great for sequencing related highlights without forcing users to open new pages.",
     accent: "from-emerald-500 to-teal-600",
   },
   {
+    id: "upcoming-work",
     title: "Upcoming Work",
     description:
       "Combines progress cues and actions to keep users moving through tasks.",
@@ -28,63 +47,95 @@ const carouselSlides = [
   },
 ];
 
-export function CarouselDemo({ theme }: CarouselDemoProps) {
+export function CarouselDemo({
+  theme,
+  title = "Carousel",
+  subtitle = "Pattern: rotating highlights (auto + manual controls)",
+  ariaLabel = "Feature highlight carousel",
+  autoRotateMs = 4000,
+  slides = carouselSlides,
+}: Readonly<CarouselDemoProps>) {
   const [activeSlide, setActiveSlide] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isManuallyPaused, setIsManuallyPaused] = useState(false);
+  const [isHoverPaused, setIsHoverPaused] = useState(false);
   const t = getThemeTokens(theme);
+  const hasSlides = slides.length > 0;
+  const safeActiveSlide = hasSlides ? activeSlide % slides.length : 0;
+  const isPaused = isManuallyPaused || isHoverPaused;
 
   useEffect(() => {
-    if (isPaused) {
+    if (isPaused || !hasSlides) {
       return;
     }
 
-    const timer = window.setInterval(() => {
-      setActiveSlide((current) => (current + 1) % carouselSlides.length);
-    }, 4000);
+    const timer = globalThis.setInterval(() => {
+      setActiveSlide((current) => (current + 1) % slides.length);
+    }, autoRotateMs);
 
-    return () => window.clearInterval(timer);
-  }, [isPaused]);
+    return () => globalThis.clearInterval(timer);
+  }, [autoRotateMs, hasSlides, isPaused, slides.length]);
 
   function goToSlide(direction: "prev" | "next") {
+    if (!hasSlides) {
+      return;
+    }
+
     setActiveSlide((current) => {
       if (direction === "prev") {
-        return (current - 1 + carouselSlides.length) % carouselSlides.length;
+        return (current - 1 + slides.length) % slides.length;
       }
 
-      return (current + 1) % carouselSlides.length;
+      return (current + 1) % slides.length;
     });
   }
+
+  const currentSlide = hasSlides ? slides[safeActiveSlide] : null;
 
   return (
     <section
       className={`rounded-2xl border p-5 shadow-sm ${t.sectionBorder} ${t.sectionBg}`}
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
-      role="region"
+      onMouseEnter={() => setIsHoverPaused(true)}
+      onMouseLeave={() => setIsHoverPaused(false)}
       aria-roledescription="carousel"
-      aria-label="Feature highlight carousel"
+      aria-label={ariaLabel}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className={`text-lg font-semibold ${t.title}`}>Carousel</h3>
-        <span className={`text-xs ${t.subtle}`}>
-          Pattern: rotating highlights (auto + manual controls)
-        </span>
+        <h3 className={`text-lg font-semibold ${t.title}`}>{title}</h3>
+        <span className={`text-xs ${t.subtle}`}>{subtitle}</span>
       </div>
 
       <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200">
-        <div
-          className={`bg-gradient-to-r p-6 text-white ${carouselSlides[activeSlide].accent}`}
-          role="group"
-          aria-roledescription="slide"
-          aria-label={`Slide ${activeSlide + 1} of ${carouselSlides.length}`}
-          aria-live="polite"
-        >
-          <p className="text-xs uppercase tracking-[0.18em] text-white/80">Slide {activeSlide + 1}</p>
-          <h4 className="mt-2 text-2xl font-semibold">{carouselSlides[activeSlide].title}</h4>
-          <p className="mt-2 max-w-2xl text-sm text-white/90">
-            {carouselSlides[activeSlide].description}
-          </p>
-        </div>
+        {currentSlide ? (
+          <section
+            className={`bg-linear-to-r p-6 text-white ${currentSlide.accent ?? "from-cyan-500 to-sky-600"}`}
+            aria-roledescription="slide"
+            aria-label={`Slide ${safeActiveSlide + 1} of ${slides.length}`}
+            aria-live="polite"
+          >
+            <p className="text-xs uppercase tracking-[0.18em] text-white/80">
+              Slide {safeActiveSlide + 1}
+            </p>
+            {currentSlide.badge ? (
+              <p className="mt-2 inline-flex rounded-full bg-white/15 px-2.5 py-1 text-xs font-semibold tracking-wide text-white">
+                {currentSlide.badge}
+              </p>
+            ) : null}
+            <h4 className="mt-2 text-2xl font-semibold">{currentSlide.title}</h4>
+            <p className="mt-2 max-w-2xl text-sm text-white/90">{currentSlide.description}</p>
+            {currentSlide.href ? (
+              <Link
+                href={currentSlide.href}
+                className="mt-4 inline-flex items-center rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-sky-800 transition hover:bg-sky-50"
+              >
+                {currentSlide.hrefLabel ?? "Open"}
+              </Link>
+            ) : null}
+          </section>
+        ) : (
+          <div className="bg-linear-to-r from-slate-500 to-slate-600 p-6 text-white">
+            <p className="text-sm text-white/90">No slides available.</p>
+          </div>
+        )}
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -107,24 +158,24 @@ export function CarouselDemo({ theme }: CarouselDemoProps) {
           </button>
           <button
             type="button"
-            onClick={() => setIsPaused((current) => !current)}
+            onClick={() => setIsManuallyPaused((current) => !current)}
             className={`rounded-lg border px-3 py-2 text-sm font-medium ${t.buttonSecondary}`}
-            aria-pressed={isPaused}
+            aria-pressed={isManuallyPaused}
           >
-            {isPaused ? "Resume" : "Pause"}
+            {isManuallyPaused ? "Resume" : "Pause"}
           </button>
         </div>
         <div className="flex items-center gap-1" role="tablist" aria-label="Carousel slide selector">
-          {carouselSlides.map((slide, index) => (
+          {slides.map((slide, index) => (
             <button
-              key={slide.title}
+              key={slide.id}
               type="button"
               onClick={() => setActiveSlide(index)}
               className={`h-2.5 w-8 rounded-full ${
-                index === activeSlide ? t.dotActive : t.dotIdle
+                index === safeActiveSlide ? t.dotActive : t.dotIdle
               }`}
               aria-label={`Go to slide ${index + 1}`}
-              aria-selected={index === activeSlide}
+              aria-selected={index === safeActiveSlide}
               role="tab"
             />
           ))}

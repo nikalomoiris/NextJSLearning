@@ -9,7 +9,8 @@ export default function AuthPage() {
         Back home
       </Link>
 
-      <header className="mt-4 rounded-3xl border border-sky-100 bg-gradient-to-br from-white via-sky-50 to-cyan-100 p-6 shadow-sm sm:p-10">
+      <header className="mt-4 rounded-3xl border border-sky-100 bg-gradient-to-br from-white 
+          via-sky-50 to-cyan-100 p-6 shadow-sm sm:p-10">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-700">
           Authentication Lesson
         </p>

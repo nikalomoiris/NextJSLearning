@@ -1,6 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUserFromRequest } from "@/lib/auth-server";
+import {
+  AccordionDemo,
+  CarouselDemo,
+  type AccordionItem,
+  type CarouselSlide,
+} from "@/components/ui-patterns";
 import { lessons } from "@/lib/lessons";
 
 export default async function LessonsPage() {
@@ -10,9 +16,62 @@ export default async function LessonsPage() {
     redirect("/auth?redirect=/lessons");
   }
 
+  const lessonAccordionItems: AccordionItem[] = [
+    {
+      id: "typescript",
+      title: "TypeScript fundamentals",
+      content:
+        "A dedicated page explaining the TypeScript syntax already used across this app.",
+      badge: "/typescript",
+      href: "/typescript",
+      hrefLabel: "Start lesson",
+    },
+    ...lessons.map((lesson) => ({
+      id: lesson.slug,
+      title: lesson.title,
+      content: lesson.summary,
+      badge: `/lessons/${lesson.slug}`,
+      href: `/lessons/${lesson.slug}`,
+      hrefLabel: "Start lesson",
+    }))
+];
+
+  const slideAccents = [
+    "from-cyan-500 to-sky-600",
+    "from-emerald-500 to-teal-600",
+    "from-amber-500 to-orange-600",
+    "from-fuchsia-500 to-pink-600",
+  ];
+
+  const lessonCarouselSlides: CarouselSlide[] = [
+    {
+      id: "typescript",
+      title: "TypeScript fundamentals",
+      description:
+        "A dedicated page explaining the TypeScript syntax already used across this app.",
+      badge: "/typescript",
+      href: "/typescript",
+      hrefLabel: "Start lesson",
+      accent: slideAccents[0],
+    },
+    ...lessons.map((lesson, index) => ({
+      id: lesson.slug,
+      title: lesson.title,
+      description: lesson.summary,
+      badge: `/lessons/${lesson.slug}`,
+      href: `/lessons/${lesson.slug}`,
+      hrefLabel: "Start lesson",
+      accent: slideAccents[index % slideAccents.length],
+    }))
+  ];
+
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-      <div className="rounded-3xl border border-sky-100 bg-gradient-to-br from-white via-sky-50 to-cyan-100 p-6 shadow-sm sm:p-10">
+      <Link href="/" className="text-sm font-medium text-sky-700 hover:text-sky-900">
+        Back home
+      </Link>
+      
+      <header className="mt-4 rounded-3xl border border-sky-100 bg-linear-to-br from-white via-sky-50 to-cyan-100 p-6 shadow-sm sm:p-10">
         <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-700">
           Dynamic Routing Lesson Hub
         </p>
@@ -23,35 +82,27 @@ export default async function LessonsPage() {
           These pages are generated from data. The URL segment after /lessons/
           becomes the slug param read by the page code.
         </p>
-      </div>
+      </header>
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
-        <Link
-          href="/typescript"
-          className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-        >
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-700">
-            /typescript
-          </p>
-          <h2 className="mt-2 text-xl font-semibold text-slate-900">TypeScript fundamentals</h2>
-          <p className="mt-2 text-sm text-slate-600">
-            A dedicated page explaining the TypeScript syntax already used across this app.
-          </p>
-        </Link>
+        <div className="md:col-span-2">
+          <AccordionDemo
+            theme="sky"
+            title="Lessons"
+            subtitle="Click a lesson to reveal summary and route"
+            items={lessonAccordionItems}
+          />
+        </div>
 
-        {lessons.map((lesson) => (
-          <Link
-            key={lesson.slug}
-            href={`/lessons/${lesson.slug}`}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
-          >
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-sky-700">
-              /lessons/{lesson.slug}
-            </p>
-            <h2 className="mt-2 text-xl font-semibold text-slate-900">{lesson.title}</h2>
-            <p className="mt-2 text-sm text-slate-600">{lesson.summary}</p>
-          </Link>
-        ))}
+        <div className="md:col-span-2">
+          <CarouselDemo
+            theme="sky"
+            title="Lessons Carousel"
+            subtitle="Same lessons, now as rotating slides"
+            ariaLabel="Lessons carousel"
+            slides={lessonCarouselSlides}
+          />
+        </div>
       </div>
     </main>
   );

@@ -1,10 +1,23 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { getThemeTokens, type UiTheme } from "./theme";
 
+export type AccordionItem = {
+  id: string;
+  title: string;
+  content: string;
+  badge?: string;
+  href?: string;
+  hrefLabel?: string;
+};
+
 type AccordionDemoProps = {
   theme: UiTheme;
+  title?: string;
+  subtitle?: string;
+  items?: AccordionItem[];
 };
 
 const accordionItems = [
@@ -28,18 +41,23 @@ const accordionItems = [
   },
 ];
 
-export function AccordionDemo({ theme }: AccordionDemoProps) {
+export function AccordionDemo({
+  theme,
+  title = "Accordion",
+  subtitle = "Pattern: progressive disclosure",
+  items = accordionItems,
+}: Readonly<AccordionDemoProps>) {
   const [openAccordionId, setOpenAccordionId] = useState<string | null>(null);
   const t = getThemeTokens(theme);
 
   return (
     <section className={`rounded-2xl border p-5 shadow-sm ${t.sectionBorder} ${t.sectionBg}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className={`text-lg font-semibold ${t.title}`}>Accordion</h3>
-        <span className={`text-xs ${t.subtle}`}>Pattern: progressive disclosure</span>
+        <h3 className={`text-lg font-semibold ${t.title}`}>{title}</h3>
+        <span className={`text-xs ${t.subtle}`}>{subtitle}</span>
       </div>
       <div className="mt-4 space-y-2">
-        {accordionItems.map((item) => {
+        {items.map((item) => {
           const isOpen = openAccordionId === item.id;
           return (
             <div key={item.id} className="overflow-hidden rounded-xl border border-slate-200">
@@ -59,14 +77,26 @@ export function AccordionDemo({ theme }: AccordionDemoProps) {
                 </button>
               </h4>
               {isOpen ? (
-                <div
+                <section
                   id={`accordion-panel-${item.id}`}
-                  role="region"
                   aria-labelledby={`accordion-trigger-${item.id}`}
-                  className="px-4 py-3 text-sm text-slate-700"
+                  className="space-y-3 px-4 py-3 text-sm text-slate-700"
                 >
-                  {item.content}
-                </div>
+                  {item.badge ? (
+                    <p className="inline-flex rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold tracking-wide text-sky-700">
+                      {item.badge}
+                    </p>
+                  ) : null}
+                  <p>{item.content}</p>
+                  {item.href ? (
+                    <Link
+                      href={item.href}
+                      className="inline-flex items-center rounded-lg bg-sky-700 px-3 py-1.5 text-sm font-medium text-white transition hover:bg-sky-800"
+                    >
+                      {item.hrefLabel ?? "Open lesson"}
+                    </Link>
+                  ) : null}
+                </section>
               ) : null}
             </div>
           );
