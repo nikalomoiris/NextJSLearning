@@ -26,6 +26,12 @@ export default async function Home() {
         </p>
         <div className="mt-6 flex flex-wrap gap-3 text-sm font-medium">
           <Link
+            href="/auth"
+            className="rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-emerald-900 hover:border-emerald-500"
+          >
+            Auth lesson
+          </Link>
+          <Link
             href="/typescript"
             className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-slate-900 hover:border-sky-400 hover:text-sky-700"
           >
@@ -85,6 +91,7 @@ export default async function Home() {
             <li>src/components/filter-controls.tsx + src/components/task-list.tsx (sibling communication via parent state)</li>
             <li>src/app/api/learning/route.ts (Route Handler for GET/POST)</li>
             <li>src/app/typescript/page.tsx (TypeScript syntax and patterns used here)</li>
+            <li>src/app/auth/page.tsx + src/lib/auth.ts (cookie-based auth demo)</li>
             <li>src/app/lessons/[slug]/page.tsx (dynamic route params)</li>
             <li>src/app/database/page.tsx + src/lib/database.ts (server-side SQLite)</li>
           </ol>

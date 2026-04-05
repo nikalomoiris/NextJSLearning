@@ -1,10 +1,18 @@
 import { deleteNote, toggleNote } from "@/lib/database";
+import { getCurrentUserFromRequest } from "@/lib/auth-server";
 
 export async function PATCH(
-  _request: Request,
+  request: Request,
   context: RouteContext<'/api/notes/[id]'>,
 ) {
-  // `_request` starts with `_` to show that the parameter exists but is not used here.
+  // Step 1: authenticate request.
+  const user = await getCurrentUserFromRequest();
+  if (!user) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  // `request` is intentionally unused after auth; this route only needs params.
+  void request;
   // RouteContext gives typed access to the dynamic [id] segment from the URL.
   const { id } = await context.params;
   const updated = toggleNote(Number(id));
@@ -17,9 +25,16 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   context: RouteContext<'/api/notes/[id]'>,
 ) {
+  // Step 1: authenticate request.
+  const user = await getCurrentUserFromRequest();
+  if (!user) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  void request;
   const { id } = await context.params;
   const removed = deleteNote(Number(id));
 

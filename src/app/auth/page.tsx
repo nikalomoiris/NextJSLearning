@@ -1,0 +1,59 @@
+import Link from "next/link";
+import { AuthDemo } from "@/components/auth-demo";
+import { ConceptCard } from "@/components/concept-card";
+
+export default function AuthPage() {
+  return (
+    <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
+      <Link href="/" className="text-sm font-medium text-sky-700 hover:text-sky-900">
+        Back home
+      </Link>
+
+      <header className="mt-4 rounded-3xl border border-sky-100 bg-gradient-to-br from-white via-sky-50 to-cyan-100 p-6 shadow-sm sm:p-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-700">
+          Authentication Lesson
+        </p>
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
+          Login, session cookies, and protected data
+        </h1>
+        <p className="mt-4 max-w-3xl text-base text-slate-700 sm:text-lg">
+          This lesson demonstrates the core auth flow: submit credentials, set a
+          server-side cookie, verify session state on each request, and protect a
+          route by checking auth before returning data.
+        </p>
+        <p className="mt-3 max-w-3xl text-sm text-slate-600">
+          Server-side guards now protect <span className="font-semibold">/database</span> and
+          <span className="font-semibold"> /lessons/*</span>. If you visit those while logged
+          out, the page redirects here first.
+        </p>
+      </header>
+
+      <div className="mt-8 grid gap-6 lg:grid-cols-[0.95fr_1.05fr]">
+        <ConceptCard
+          title="How this demo works"
+          description="Read these files while testing the buttons in the card on the right."
+        >
+          <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-700">
+            <li>POST /api/auth/login checks credentials and sets an httpOnly cookie.</li>
+            <li>GET /api/auth/session reads the cookie and verifies its signature.</li>
+            <li>GET /api/auth/secret returns data only when session validation passes.</li>
+            <li>POST /api/auth/logout clears the cookie on the server response.</li>
+            <li>src/lib/auth.ts is reused by server pages and route handlers as a single auth source of truth.</li>
+          </ol>
+          <p className="mt-3 text-xs text-amber-700">
+            Demo warning: credentials are hardcoded for learning. Real apps should use a
+            proper auth provider, password hashing, CSRF protection, and production-grade
+            session storage.
+          </p>
+        </ConceptCard>
+
+        <ConceptCard
+          title="Interactive auth playground"
+          description="Run the full flow and inspect network requests in your browser dev tools."
+        >
+          <AuthDemo />
+        </ConceptCard>
+      </div>
+    </main>
+  );
+}

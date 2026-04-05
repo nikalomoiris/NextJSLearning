@@ -1,7 +1,15 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getCurrentUserFromRequest } from "@/lib/auth-server";
 import { lessons } from "@/lib/lessons";
 
-export default function LessonsPage() {
+export default async function LessonsPage() {
+  // Same pattern as /database: authenticate first, render content second.
+  const user = await getCurrentUserFromRequest();
+  if (!user) {
+    redirect("/auth?redirect=/lessons");
+  }
+
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
       <div className="rounded-3xl border border-sky-100 bg-gradient-to-br from-white via-sky-50 to-cyan-100 p-6 shadow-sm sm:p-10">

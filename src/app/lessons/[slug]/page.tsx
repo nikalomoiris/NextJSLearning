@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ConceptCard } from "@/components/concept-card";
+import { getCurrentUserFromRequest } from "@/lib/auth-server";
 import { getLessonBySlug, lessons } from "@/lib/lessons";
 
 // Next.js can prerender known dynamic routes at build time with generateStaticParams.
@@ -14,6 +15,13 @@ export default async function LessonPage(props: PageProps<'/lessons/[slug]'>) {
   // params type for this exact route pattern.
   // In this Next.js version, params are a promise, so we await them.
   const { slug } = await props.params;
+  // For this page we read params first so we can redirect back to the exact slug.
+  const user = await getCurrentUserFromRequest();
+  if (!user) {
+    redirect(`/auth?redirect=${encodeURIComponent(`/lessons/${slug}`)}`);
+  }
+
+  // Protected page logic continues only after auth passes.
   const lesson = getLessonBySlug(slug);
 
   if (!lesson) {

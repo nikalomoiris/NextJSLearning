@@ -5,11 +5,18 @@ This project is a practical Next.js learning playground for beginners.
 ## Run the app
 
 ```bash
+nvm use
 npm install
 npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+### Dev server stability note
+
+- The default `npm run dev` uses webpack for stability in this learning app.
+- If you want to try Turbopack, run `npm run dev:turbo`.
+- This repo targets Node 20-22 (`.nvmrc` is set to `22`).
 
 ## What this app teaches
 
@@ -52,6 +59,12 @@ Open [http://localhost:3000](http://localhost:3000).
 	- `src/app/typescript/page.tsx` explains object types, typed props, union types, route-aware types, and type guards.
 	- The examples on that page point back to the real files that use each pattern.
 
+10. **Authentication flow fundamentals**
+	- `src/app/auth/page.tsx` gives an interactive login/session/logout playground.
+	- `src/app/api/auth/*/route.ts` shows login, session check, protected endpoint, and logout handlers.
+	- `src/lib/auth.ts` demonstrates signed cookie session tokens with expiration checks.
+	- Server-side page guards and Route Handlers protect selected routes and data endpoints.
+
 ## Suggested learning order
 
 1. Read `src/app/page.tsx`.
@@ -61,7 +74,8 @@ Open [http://localhost:3000](http://localhost:3000).
 5. Read `src/app/typescript/page.tsx`.
 6. Read `src/app/lessons/[slug]/page.tsx`.
 7. Read `src/app/database/page.tsx` and `src/lib/database.ts`.
-8. Run the app and test the buttons in the browser.
+8. Read `src/app/auth/page.tsx` and `src/lib/auth.ts`.
+9. Run the app and test the buttons in the browser.
 
 ## Next steps to practice
 
@@ -69,3 +83,4 @@ Open [http://localhost:3000](http://localhost:3000).
 2. Add search params to the lessons page.
 3. Add editing for database notes instead of just toggle/delete.
 4. Replace raw SQLite helpers with Prisma once the basics feel comfortable.
+5. Replace demo auth with an auth library (for example NextAuth/Auth.js) and hashed passwords.

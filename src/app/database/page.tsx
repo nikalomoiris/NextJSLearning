@@ -1,9 +1,19 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { ConceptCard } from "@/components/concept-card";
 import { DatabaseNotesDemo } from "@/components/database-notes-demo";
+import { getCurrentUserFromRequest } from "@/lib/auth-server";
 import { getAllNotes } from "@/lib/database";
 
-export default function DatabasePage() {
+export default async function DatabasePage() {
+  // Page guard runs before any protected data is read.
+  // If no user session, redirect to login and stop rendering this page.
+  const user = await getCurrentUserFromRequest();
+  if (!user) {
+    redirect("/auth?redirect=/database");
+  }
+
+  // This line only runs for authenticated requests.
   const notes = getAllNotes();
 
   return (
