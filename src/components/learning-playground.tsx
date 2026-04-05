@@ -208,20 +208,20 @@ export function LearningPlayground() {
   return (
     <div className="space-y-10">
       <section className="space-y-3">
-        <h3 className="text-lg font-semibold text-slate-900">
+        <h3 className="text-lg font-semibold text-(--ui-title)">
           State + component communication
         </h3>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-(--ui-muted)">
           The parent component owns the state and sends data/functions down to child
           components using props.
         </p>
 
-        <p className="rounded-xl bg-sky-50 px-3 py-2 text-sm text-sky-900">
+        <p className="rounded-xl border border-(--ui-accent-border) bg-(--ui-accent-bg) px-3 py-2 text-sm text-(--ui-accent-text)">
           Browser-only persistence: {storageStatus}
         </p>
 
-        <div className="rounded-xl border border-sky-200 bg-sky-50/40 p-3 text-xs text-slate-700">
-          <p className="font-semibold text-slate-900">useEffect debug panel</p>
+        <div className="rounded-xl border border-(--ui-accent-border) bg-(--ui-accent-bg)/60 p-3 text-xs text-(--ui-text)">
+          <p className="font-semibold text-(--ui-title)">useEffect debug panel</p>
           <p>Load effect runs: {effectDebug.loadEffectRuns}</p>
           <p>Save effect runs: {effectDebug.saveEffectRuns}</p>
           <p>Last save effect reason: {effectDebug.lastSaveReason}</p>
@@ -234,7 +234,7 @@ export function LearningPlayground() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Multiple children can read and change the same parent-owned state. */}
           <FilterControls value={filter} onChange={setFilter} />
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-(--ui-muted)">
             {completedCount} / {tasks.length} completed
           </p>
         </div>
@@ -242,17 +242,17 @@ export function LearningPlayground() {
         {/* The list only receives data + an action. It does not own the source of truth. */}
         <TaskList tasks={visibleTasks} onToggle={toggleTask} />
 
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-(--ui-muted)">
           localStorage is a browser API, so Next.js code must wait until the client
           has hydrated before reading from it.
         </p>
       </section>
 
       <section className="space-y-3">
-        <h3 className="text-lg font-semibold text-slate-900">
+        <h3 className="text-lg font-semibold text-(--ui-title)">
           App talks to the outside world
         </h3>
-        <p className="text-sm text-slate-600">
+        <p className="text-sm text-(--ui-muted)">
           This client component calls an API route in Next.js. Try GET and POST to
           inspect real request/response data.
         </p>
@@ -262,7 +262,7 @@ export function LearningPlayground() {
             type="button"
             onClick={() => callApi("GET")}
             disabled={apiState.loading}
-            className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="rounded-xl bg-(--ui-title) px-4 py-2 text-sm font-medium text-(--ui-surface) disabled:opacity-50"
           >
             GET /api/learning
           </button>
@@ -271,7 +271,7 @@ export function LearningPlayground() {
             type="button"
             onClick={() => callApi("POST")}
             disabled={apiState.loading}
-            className="rounded-xl bg-sky-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="rounded-xl border border-(--ui-accent-border) bg-(--ui-accent-bg) px-4 py-2 text-sm font-medium text-(--ui-accent-text) disabled:opacity-50"
           >
             POST /api/learning
           </button>
@@ -280,31 +280,33 @@ export function LearningPlayground() {
         <input
           value={apiInput}
           onChange={(event) => setApiInput(event.target.value)}
-          className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm"
+          className="w-full rounded-xl border border-(--ui-border) bg-(--ui-surface) px-3 py-2 text-sm text-(--ui-text)"
           placeholder="Message to send in POST request"
         />
 
         {apiState.error ? (
-          <p className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{apiState.error}</p>
+          <p className="rounded-xl border border-(--ui-danger-border) bg-(--ui-danger-bg) p-3 text-sm text-(--ui-danger-text)">
+            {apiState.error}
+          </p>
         ) : null}
 
-        <pre className="max-h-72 overflow-auto rounded-xl bg-slate-950 p-4 text-xs text-sky-100">
+        <pre className="max-h-72 overflow-auto rounded-xl border border-(--ui-border) bg-(--ui-code-bg) p-4 text-xs text-(--ui-code-text)">
           {apiState.payload}
         </pre>
       </section>
 
       <section className="space-y-3">
-        <h3 className="text-lg font-semibold text-slate-900">Next lessons</h3>
+        <h3 className="text-lg font-semibold text-(--ui-title)">Next lessons</h3>
         <div className="flex flex-wrap gap-3 text-sm font-medium">
           <Link
             href="/lessons"
-            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-slate-800 hover:border-sky-400 hover:text-sky-700"
+            className="rounded-xl border border-(--ui-border) bg-(--ui-surface) px-4 py-2 text-(--ui-text) hover:border-(--ui-accent-border) hover:text-(--ui-accent-text)"
           >
             Explore dynamic routes
           </Link>
           <Link
             href="/database"
-            className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-slate-800 hover:border-sky-400 hover:text-sky-700"
+            className="rounded-xl border border-(--ui-border) bg-(--ui-surface) px-4 py-2 text-(--ui-text) hover:border-(--ui-accent-border) hover:text-(--ui-accent-text)"
           >
             Explore SQLite CRUD
           </Link>

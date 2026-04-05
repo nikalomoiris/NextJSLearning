@@ -16,9 +16,10 @@ export default async function LessonPage(props: PageProps<'/lessons/[slug]'>) {
   // In this Next.js version, params are a promise, so we await them.
   const { slug } = await props.params;
   // For this page we read params first so we can redirect back to the exact slug.
+  const lessonPath = `/lessons/${slug}`;
   const user = await getCurrentUserFromRequest();
   if (!user) {
-    redirect(`/auth?redirect=${encodeURIComponent(`/lessons/${slug}`)}`);
+    redirect(`/auth?redirect=${encodeURIComponent(lessonPath)}`);
   }
 
   // Protected page logic continues only after auth passes.
@@ -35,15 +36,15 @@ export default async function LessonPage(props: PageProps<'/lessons/[slug]'>) {
         Back to lessons
       </Link>
 
-      <header className="mt-4 rounded-3xl border border-sky-100 bg-gradient-to-br from-white via-sky-50 to-cyan-100 p-6 shadow-sm sm:p-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-700">
+      <header className="mt-4 rounded-3xl border border-(--hero-border) bg-linear-to-br from-(--hero-from) via-(--hero-via) to-(--hero-to) p-6 shadow-sm sm:p-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--hero-label)">
           Dynamic route example
         </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-(--ui-title) sm:text-5xl">
           {lesson.title}
         </h1>
-        <p className="mt-4 text-base text-slate-700 sm:text-lg">{lesson.summary}</p>
-        <p className="mt-4 rounded-xl bg-slate-950 px-4 py-3 font-mono text-sm text-sky-100">
+        <p className="mt-4 text-base text-(--ui-text) sm:text-lg">{lesson.summary}</p>
+        <p className="mt-4 rounded-xl border border-(--ui-border) bg-(--ui-code-bg) px-4 py-3 font-mono text-sm text-(--ui-code-text)">
           Current slug param: {slug}
         </p>
       </header>

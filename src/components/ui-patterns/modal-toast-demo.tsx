@@ -1,20 +1,23 @@
 "use client";
 
+import { useTheme } from "@/components/theme-provider";
 import { useEffect, useId, useRef, useState } from "react";
 import { getThemeTokens, type UiTheme } from "./theme";
 
 type ModalToastDemoProps = {
-  theme: UiTheme;
+  theme?: UiTheme;
 };
 
-export function ModalToastDemo({ theme }: ModalToastDemoProps) {
+export function ModalToastDemo({ theme }: Readonly<ModalToastDemoProps>) {
+  const { theme: globalTheme } = useTheme();
+  const resolvedTheme = theme ?? globalTheme;
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const dialogTitleId = useId();
   const dialogDescriptionId = useId();
-  const t = getThemeTokens(theme);
+  const t = getThemeTokens(resolvedTheme);
 
   useEffect(() => {
     if (!isModalOpen) {
@@ -29,11 +32,11 @@ export function ModalToastDemo({ theme }: ModalToastDemoProps) {
       return;
     }
 
-    const timer = window.setTimeout(() => {
+    const timer = globalThis.setTimeout(() => {
       setToastMessage(null);
     }, 2200);
 
-    return () => window.clearTimeout(timer);
+    return () => globalThis.clearTimeout(timer);
   }, [toastMessage]);
 
   function closeModal() {
@@ -73,10 +76,9 @@ export function ModalToastDemo({ theme }: ModalToastDemoProps) {
 
       {isModalOpen ? (
         <div className={`fixed inset-0 z-40 flex items-center justify-center px-4 ${t.overlayModal}`}>
-          <div
+          <dialog
+            open
             className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
-            role="dialog"
-            aria-modal="true"
             aria-labelledby={dialogTitleId}
             aria-describedby={dialogDescriptionId}
           >
@@ -120,7 +122,7 @@ export function ModalToastDemo({ theme }: ModalToastDemoProps) {
                 Send invite
               </button>
             </div>
-          </div>
+          </dialog>
         </div>
       ) : null}
 

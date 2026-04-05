@@ -11,9 +11,9 @@ type TaskListProps = {
   onToggle: (id: number) => void;
 };
 
-export function TaskList({ tasks, onToggle }: TaskListProps) {
+export function TaskList({ tasks, onToggle }: Readonly<TaskListProps>) {
   if (tasks.length === 0) {
-    return <p className="text-sm text-slate-500">No tasks for this filter.</p>;
+    return <p className="text-sm text-(--ui-muted)">No tasks for this filter.</p>;
   }
 
   return (
@@ -21,19 +21,19 @@ export function TaskList({ tasks, onToggle }: TaskListProps) {
       {tasks.map((task) => (
         <li
           key={task.id}
-          className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-3 py-2"
+          className="flex items-center justify-between rounded-xl border border-(--ui-border) bg-(--ui-surface) px-3 py-2"
         >
           <button
             type="button"
             onClick={() => onToggle(task.id)}
-            className="mr-3 h-5 w-5 rounded border border-slate-400 text-xs"
+            className="mr-3 h-5 w-5 rounded border border-(--ui-border-strong) text-xs text-(--ui-text)"
             aria-label={task.done ? "Mark as open" : "Mark as done"}
           >
             {task.done ? "✓" : ""}
           </button>
           <span
             className={`flex-1 text-sm ${
-              task.done ? "text-slate-400 line-through" : "text-slate-800"
+              task.done ? "text-(--ui-muted) line-through" : "text-(--ui-text)"
             }`}
           >
             {task.title}

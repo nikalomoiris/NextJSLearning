@@ -41,14 +41,14 @@ export default function TypeScriptPage() {
         Back home
       </Link>
 
-      <header className="mt-4 rounded-3xl border border-sky-100 bg-gradient-to-br from-white via-sky-50 to-cyan-100 p-6 shadow-sm sm:p-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-700">
+      <header className="mt-4 rounded-3xl border border-(--hero-border) bg-linear-to-br from-(--hero-from) via-(--hero-via) to-(--hero-to) p-6 shadow-sm sm:p-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--hero-label)">
           TypeScript Lesson
         </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-(--ui-title) sm:text-5xl">
           Learn the TypeScript you are already using in this app
         </h1>
-        <p className="mt-4 max-w-3xl text-base text-slate-700 sm:text-lg">
+        <p className="mt-4 max-w-3xl text-base text-(--ui-text) sm:text-lg">
           This page explains the most important TypeScript concepts used in the codebase:
           object types, props typing, union types, function signatures, route-aware
           Next.js types, and type guards.

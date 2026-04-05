@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTheme } from "@/components/theme-provider";
 import { useState } from "react";
 import { getThemeTokens, type UiTheme } from "./theme";
 
@@ -14,7 +15,7 @@ export type AccordionItem = {
 };
 
 type AccordionDemoProps = {
-  theme: UiTheme;
+  theme?: UiTheme;
   title?: string;
   subtitle?: string;
   items?: AccordionItem[];
@@ -47,8 +48,10 @@ export function AccordionDemo({
   subtitle = "Pattern: progressive disclosure",
   items = accordionItems,
 }: Readonly<AccordionDemoProps>) {
+  const { theme: globalTheme } = useTheme();
+  const resolvedTheme = theme ?? globalTheme;
   const [openAccordionId, setOpenAccordionId] = useState<string | null>(null);
-  const t = getThemeTokens(theme);
+  const t = getThemeTokens(resolvedTheme);
 
   return (
     <section className={`rounded-2xl border p-5 shadow-sm ${t.sectionBorder} ${t.sectionBg}`}>

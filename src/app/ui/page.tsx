@@ -9,19 +9,17 @@ export default function UiPatternsPage() {
         <Link href="/" className="text-sky-700 hover:text-sky-900">
           Back home
         </Link>
-        <Link href="/ui/sunset" className="text-orange-700 hover:text-orange-900">
-          Open sunset theme
-        </Link>
+        <p className="text-(--ui-muted)">Use the top-right theme toggle to switch styles globally.</p>
       </div>
 
-      <header className="mt-4 rounded-3xl border border-sky-100 bg-gradient-to-br from-white via-sky-50 to-cyan-100 p-6 shadow-sm sm:p-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-700">
+      <header className="mt-4 rounded-3xl border border-(--hero-border) bg-linear-to-br from-(--hero-from) via-(--hero-via) to-(--hero-to) p-6 shadow-sm sm:p-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--hero-label)">
           UI Patterns Lab
         </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-(--ui-title) sm:text-5xl">
           Modern UI elements you can reuse immediately
         </h1>
-        <p className="mt-4 max-w-3xl text-base text-slate-700 sm:text-lg">
+        <p className="mt-4 max-w-3xl text-base text-(--ui-text) sm:text-lg">
           This page demonstrates practical interactive UI patterns: tabs, carousel,
           accordion, modal, toast, and a keyboard-friendly command palette.
         </p>

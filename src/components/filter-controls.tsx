@@ -20,8 +20,8 @@ export function FilterControls({ value, onChange }: FilterControlsProps) {
             onClick={() => onChange(filter)}
             className={`rounded-full px-3 py-1 text-sm transition ${
               active
-                ? "bg-slate-900 text-white"
-                : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                ? "bg-(--ui-title) text-(--ui-surface)"
+                : "bg-(--ui-surface-soft) text-(--ui-text) hover:bg-(--ui-accent-bg)"
             }`}
           >
             {filter}

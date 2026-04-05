@@ -1,4 +1,4 @@
-export type UiTheme = "sky" | "sunset";
+export type UiTheme = "sky" | "sunset" | "dark";
 
 type ThemeTokens = {
   sectionBorder: string;
@@ -54,6 +54,24 @@ const tokens: Record<UiTheme, ThemeTokens> = {
     toast: "border-orange-300 bg-orange-50 text-orange-900",
     dotActive: "bg-orange-500",
     dotIdle: "bg-amber-300",
+  },
+  dark: {
+    sectionBorder: "border-slate-700",
+    sectionBg: "bg-slate-900/70",
+    title: "text-slate-100",
+    subtle: "text-slate-400",
+    tabListBg: "border-slate-700 bg-slate-800",
+    tabActive: "bg-slate-900 text-slate-100 shadow-sm",
+    tabIdle: "text-slate-300 hover:text-slate-100",
+    buttonPrimary: "bg-sky-500 text-slate-950 hover:bg-sky-400",
+    buttonSecondary: "border-slate-600 bg-slate-900 text-slate-100 hover:border-sky-500",
+    input:
+      "border-slate-600 bg-slate-900 text-slate-100 ring-sky-500 focus:ring-sky-500 placeholder:text-slate-500",
+    overlayModal: "bg-slate-950/70",
+    overlayCommand: "bg-slate-950/75",
+    toast: "border-sky-500/70 bg-slate-900 text-sky-100",
+    dotActive: "bg-sky-400",
+    dotIdle: "bg-slate-600",
   },
 };
 

@@ -1,12 +1,13 @@
 "use client";
 
+import { useTheme } from "@/components/theme-provider";
 import { useMemo, useState } from "react";
 import { getThemeTokens, type UiTheme } from "./theme";
 
 type TabId = "overview" | "forms" | "workflow";
 
 type TabsDemoProps = {
-  theme: UiTheme;
+  theme?: UiTheme;
 };
 
 const tabs: { id: TabId; label: string; intro: string }[] = [
@@ -30,14 +31,16 @@ const tabs: { id: TabId; label: string; intro: string }[] = [
   },
 ];
 
-export function TabsDemo({ theme }: TabsDemoProps) {
+export function TabsDemo({ theme }: Readonly<TabsDemoProps>) {
+  const { theme: globalTheme } = useTheme();
+  const resolvedTheme = theme ?? globalTheme;
   const [activeTab, setActiveTab] = useState<TabId>("overview");
   const activeIndex = tabs.findIndex((tab) => tab.id === activeTab);
   const activeTabData = useMemo(
     () => tabs.find((tab) => tab.id === activeTab),
     [activeTab],
   );
-  const t = getThemeTokens(theme);
+  const t = getThemeTokens(resolvedTheme);
 
   function onTabsKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
     if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") {
@@ -61,6 +64,7 @@ export function TabsDemo({ theme }: TabsDemoProps) {
         className={`mt-4 inline-flex rounded-xl border p-1 ${t.tabListBg}`}
         role="tablist"
         aria-label="UI section tabs"
+        tabIndex={0}
         onKeyDown={onTabsKeyDown}
       >
         {tabs.map((tab) => {

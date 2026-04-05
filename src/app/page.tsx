@@ -11,14 +11,14 @@ export default async function Home() {
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-      <header className="rounded-3xl border border-sky-100 bg-gradient-to-br from-white via-sky-50 to-cyan-100 p-6 shadow-sm sm:p-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-700">
+      <header className="rounded-3xl border border-(--hero-border) bg-linear-to-br from-(--hero-from) via-(--hero-via) to-(--hero-to) p-6 shadow-sm sm:p-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--hero-label)">
           Next.js Learning Lab
         </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-(--ui-title) sm:text-5xl">
           Build and learn by touching real features
         </h1>
-        <p className="mt-4 max-w-3xl text-base text-slate-700 sm:text-lg">
+        <p className="mt-4 max-w-3xl text-base text-(--ui-text) sm:text-lg">
           This page demonstrates important Next.js concepts in one place: component
           composition, client-side state, parent/child communication, server
           rendering, API routes, browser persistence, dynamic routing, and

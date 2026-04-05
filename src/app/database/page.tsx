@@ -22,14 +22,14 @@ export default async function DatabasePage() {
         Back home
       </Link>
 
-      <header className="mt-4 rounded-3xl border border-sky-100 bg-gradient-to-br from-white via-sky-50 to-cyan-100 p-6 shadow-sm sm:p-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-700">
+      <header className="mt-4 rounded-3xl border border-(--hero-border) bg-linear-to-br from-(--hero-from) via-(--hero-via) to-(--hero-to) p-6 shadow-sm sm:p-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--hero-label)">
           SQLite CRUD Lesson
         </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-(--ui-title) sm:text-5xl">
           Durable server-side data with a tiny database
         </h1>
-        <p className="mt-4 max-w-3xl text-base text-slate-700 sm:text-lg">
+        <p className="mt-4 max-w-3xl text-base text-(--ui-text) sm:text-lg">
           This page reads notes directly from SQLite on the server, then a client
           component updates them through Route Handlers.
         </p>

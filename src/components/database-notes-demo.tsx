@@ -180,17 +180,17 @@ export function DatabaseNotesDemo({ initialNotes }: DatabaseNotesDemoProps) {
 
   return (
     <div className="space-y-6">
-      <form onSubmit={createNote} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4">
+      <form onSubmit={createNote} className="grid gap-3 rounded-2xl border border-(--ui-border) bg-(--ui-surface) p-4">
         <input
           value={form.title}
           onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))}
-          className="rounded-xl border border-slate-300 px-3 py-2 text-sm"
+          className="rounded-xl border border-(--ui-border) bg-(--ui-surface) px-3 py-2 text-sm text-(--ui-text)"
           placeholder="Database note title"
         />
         <textarea
           value={form.detail}
           onChange={(event) => setForm((current) => ({ ...current, detail: event.target.value }))}
-          className="min-h-24 rounded-xl border border-slate-300 px-3 py-2 text-sm"
+          className="min-h-24 rounded-xl border border-(--ui-border) bg-(--ui-surface) px-3 py-2 text-sm text-(--ui-text)"
           placeholder="Why is this concept useful?"
         />
         <div className="flex flex-wrap items-center gap-2">
@@ -200,37 +200,41 @@ export function DatabaseNotesDemo({ initialNotes }: DatabaseNotesDemoProps) {
               void captureLocation();
             }}
             disabled={loading || locating}
-            className="rounded-xl bg-slate-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="rounded-xl border border-(--ui-border) bg-(--ui-surface-soft) px-4 py-2 text-sm font-medium text-(--ui-text) disabled:opacity-50"
           >
             {locating ? "Reading location..." : "Use my location"}
           </button>
-          <p className="text-xs text-slate-600">{locationStatus}</p>
+          <p className="text-xs text-(--ui-muted)">{locationStatus}</p>
         </div>
         <button
           type="submit"
           disabled={loading || locating}
-          className="w-fit rounded-xl bg-sky-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+          className="w-fit rounded-xl bg-(--ui-title) px-4 py-2 text-sm font-medium text-(--ui-surface) disabled:opacity-50"
         >
           Create database note
         </button>
       </form>
 
-      <p className="text-sm text-slate-600">{status}</p>
+      <p className="text-sm text-(--ui-muted)">{status}</p>
 
       <ul className="space-y-3">
         {notes.map((note) => (
-          <li key={note.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+          <li key={note.id} className="rounded-2xl border border-(--ui-border) bg-(--ui-surface) p-4 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <p className={`text-base font-semibold ${note.done ? "text-slate-400 line-through" : "text-slate-900"}`}>
+                <p
+                  className={`text-base font-semibold ${
+                    note.done ? "text-(--ui-muted) line-through" : "text-(--ui-title)"
+                  }`}
+                >
                   {note.title}
                 </p>
-                <p className="mt-1 text-sm text-slate-600">{note.detail}</p>
-                <p className="mt-2 text-xs text-slate-400">Created at {note.createdAt}</p>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-sm text-(--ui-text)">{note.detail}</p>
+                <p className="mt-2 text-xs text-(--ui-muted)">Created at {note.createdAt}</p>
+                <p className="mt-1 text-xs text-(--ui-muted)">
                   Location: {note.latitude.toFixed(5)}, {note.longitude.toFixed(5)}
                 </p>
-                <div className="mt-2 overflow-hidden rounded-xl border border-slate-200">
+                <div className="mt-2 overflow-hidden rounded-xl border border-(--ui-border)">
                   <iframe
                     title={`map-note-${note.id}`}
                     src={buildMapEmbedUrl(note.latitude, note.longitude)}
@@ -244,7 +248,7 @@ export function DatabaseNotesDemo({ initialNotes }: DatabaseNotesDemoProps) {
                   type="button"
                   onClick={() => toggleNote(note.id)}
                   disabled={loading}
-                  className="rounded-xl bg-slate-900 px-3 py-2 text-xs font-medium text-white disabled:opacity-50"
+                  className="rounded-xl bg-(--ui-title) px-3 py-2 text-xs font-medium text-(--ui-surface) disabled:opacity-50"
                 >
                   {note.done ? "Mark open" : "Mark done"}
                 </button>
@@ -252,7 +256,7 @@ export function DatabaseNotesDemo({ initialNotes }: DatabaseNotesDemoProps) {
                   type="button"
                   onClick={() => removeNote(note.id)}
                   disabled={loading}
-                  className="rounded-xl bg-rose-600 px-3 py-2 text-xs font-medium text-white disabled:opacity-50"
+                  className="rounded-xl border border-(--ui-danger-border) bg-(--ui-danger-bg) px-3 py-2 text-xs font-medium text-(--ui-danger-text) disabled:opacity-50"
                 >
                   Delete
                 </button>

@@ -9,22 +9,21 @@ export default function AuthPage() {
         Back home
       </Link>
 
-      <header className="mt-4 rounded-3xl border border-sky-100 bg-gradient-to-br from-white 
-          via-sky-50 to-cyan-100 p-6 shadow-sm sm:p-10">
-        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-sky-700">
+      <header className="mt-4 rounded-3xl border border-(--hero-border) bg-linear-to-br from-(--hero-from) via-(--hero-via) to-(--hero-to) p-6 shadow-sm sm:p-10">
+        <p className="text-xs font-semibold uppercase tracking-[0.18em] text-(--hero-label)">
           Authentication Lesson
         </p>
-        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-slate-900 sm:text-5xl">
+        <h1 className="mt-3 text-3xl font-semibold tracking-tight text-(--ui-title) sm:text-5xl">
           Login, session cookies, and protected data
         </h1>
-        <p className="mt-4 max-w-3xl text-base text-slate-700 sm:text-lg">
+        <p className="mt-4 max-w-3xl text-base text-(--ui-text) sm:text-lg">
           This lesson demonstrates the core auth flow: submit credentials, set a
           server-side cookie, verify session state on each request, and protect a
           route by checking auth before returning data.
         </p>
-        <p className="mt-3 max-w-3xl text-sm text-slate-600">
-          Server-side guards now protect <span className="font-semibold">/database</span> and
-          <span className="font-semibold"> /lessons/*</span>. If you visit those while logged
+        <p className="mt-3 max-w-3xl text-sm text-(--ui-muted)">
+          Server-side guards now protect <span className="font-semibold">/database</span> and{" "}
+          <span className="font-semibold">/lessons/*</span>. If you visit those while logged
           out, the page redirects here first.
         </p>
       </header>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useTheme } from "@/components/theme-provider";
 import { useEffect, useState } from "react";
 import { getThemeTokens, type UiTheme } from "./theme";
 
@@ -15,7 +16,7 @@ export type CarouselSlide = {
 };
 
 type CarouselDemoProps = {
-  theme: UiTheme;
+  theme?: UiTheme;
   title?: string;
   subtitle?: string;
   ariaLabel?: string;
@@ -55,10 +56,12 @@ export function CarouselDemo({
   autoRotateMs = 4000,
   slides = carouselSlides,
 }: Readonly<CarouselDemoProps>) {
+  const { theme: globalTheme } = useTheme();
+  const resolvedTheme = theme ?? globalTheme;
   const [activeSlide, setActiveSlide] = useState(0);
   const [isManuallyPaused, setIsManuallyPaused] = useState(false);
   const [isHoverPaused, setIsHoverPaused] = useState(false);
-  const t = getThemeTokens(theme);
+  const t = getThemeTokens(resolvedTheme);
   const hasSlides = slides.length > 0;
   const safeActiveSlide = hasSlides ? activeSlide % slides.length : 0;
   const isPaused = isManuallyPaused || isHoverPaused;

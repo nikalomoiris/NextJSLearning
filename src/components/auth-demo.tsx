@@ -150,34 +150,34 @@ export function AuthDemo() {
   return (
     <div className="space-y-6">
       {redirectPath?.startsWith("/") ? (
-        <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="rounded-2xl border border-(--ui-warn-border) bg-(--ui-warn-bg) p-4 text-sm text-(--ui-warn-text)">
           You were redirected here because <span className="font-semibold">{redirectPath}</span> requires authentication.
         </div>
       ) : null}
 
-      <div className="rounded-2xl border border-sky-100 bg-sky-50/70 p-4">
-        <p className="text-sm font-medium text-slate-800">Current session state</p>
-        <p className="mt-1 text-sm text-slate-700">
+      <div className="rounded-2xl border border-(--ui-accent-border) bg-(--ui-accent-bg)/70 p-4">
+        <p className="text-sm font-medium text-(--ui-title)">Current session state</p>
+        <p className="mt-1 text-sm text-(--ui-text)">
           authenticated: <span className="font-semibold">{String(session.authenticated)}</span>
         </p>
-        <p className="text-sm text-slate-700">
+        <p className="text-sm text-(--ui-text)">
           user: <span className="font-semibold">{session.user?.username ?? "none"}</span>
         </p>
       </div>
 
-      <form onSubmit={login} className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-4">
-        <label className="grid gap-1 text-sm text-slate-700">
+      <form onSubmit={login} className="grid gap-3 rounded-2xl border border-(--ui-border) bg-(--ui-surface) p-4">
+        <label className="grid gap-1 text-sm text-(--ui-text)">
           Username
           <input
             value={form.username}
             onChange={(event) =>
               setForm((current) => ({ ...current, username: event.target.value }))
             }
-            className="rounded-xl border border-slate-300 px-3 py-2"
+            className="rounded-xl border border-(--ui-border) bg-(--ui-surface) px-3 py-2 text-(--ui-text)"
           />
         </label>
 
-        <label className="grid gap-1 text-sm text-slate-700">
+        <label className="grid gap-1 text-sm text-(--ui-text)">
           Password
           <input
             type="password"
@@ -185,11 +185,11 @@ export function AuthDemo() {
             onChange={(event) =>
               setForm((current) => ({ ...current, password: event.target.value }))
             }
-            className="rounded-xl border border-slate-300 px-3 py-2"
+            className="rounded-xl border border-(--ui-border) bg-(--ui-surface) px-3 py-2 text-(--ui-text)"
           />
         </label>
 
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-(--ui-muted)">
           Demo credentials: student / password123
         </p>
 
@@ -197,7 +197,7 @@ export function AuthDemo() {
           <button
             type="submit"
             disabled={loading}
-            className="rounded-xl bg-sky-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="rounded-xl bg-(--ui-title) px-4 py-2 text-sm font-medium text-(--ui-surface) disabled:opacity-50"
           >
             Log in
           </button>
@@ -215,7 +215,7 @@ export function AuthDemo() {
               });
             }}
             disabled={loading}
-            className="rounded-xl bg-slate-700 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="rounded-xl border border-(--ui-border) bg-(--ui-surface-soft) px-4 py-2 text-sm font-medium text-(--ui-text) disabled:opacity-50"
           >
             Check session
           </button>
@@ -225,7 +225,7 @@ export function AuthDemo() {
               void readProtectedData();
             }}
             disabled={loading}
-            className="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="rounded-xl border border-(--ui-success-border) bg-(--ui-success-bg) px-4 py-2 text-sm font-medium text-(--ui-success-text) disabled:opacity-50"
           >
             Call protected endpoint
           </button>
@@ -235,17 +235,17 @@ export function AuthDemo() {
               void logout();
             }}
             disabled={loading}
-            className="rounded-xl bg-rose-600 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="rounded-xl border border-(--ui-danger-border) bg-(--ui-danger-bg) px-4 py-2 text-sm font-medium text-(--ui-danger-text) disabled:opacity-50"
           >
             Log out
           </button>
         </div>
       </form>
 
-      <p className="text-sm text-slate-600">{status}</p>
+      <p className="text-sm text-(--ui-muted)">{status}</p>
 
       {protectedData.length > 0 ? (
-        <ul className="list-disc space-y-1 rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 pl-9 text-sm text-slate-700">
+        <ul className="list-disc space-y-1 rounded-2xl border border-(--ui-success-border) bg-(--ui-success-bg)/70 p-4 pl-9 text-sm text-(--ui-text)">
           {protectedData.map((item) => (
             <li key={item}>{item}</li>
           ))}

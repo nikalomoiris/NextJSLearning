@@ -1,10 +1,11 @@
 "use client";
 
+import { useTheme } from "@/components/theme-provider";
 import { useEffect, useMemo, useState } from "react";
 import { getThemeTokens, type UiTheme } from "./theme";
 
 type CommandPaletteDemoProps = {
-  theme: UiTheme;
+  theme?: UiTheme;
 };
 
 type CommandItem = {
@@ -46,12 +47,14 @@ const commandItems: CommandItem[] = [
   },
 ];
 
-export function CommandPaletteDemo({ theme }: CommandPaletteDemoProps) {
+export function CommandPaletteDemo({ theme }: Readonly<CommandPaletteDemoProps>) {
+  const { theme: globalTheme } = useTheme();
+  const resolvedTheme = theme ?? globalTheme;
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const t = getThemeTokens(theme);
+  const t = getThemeTokens(resolvedTheme);
 
   const filteredCommands = useMemo(() => {
     const normalized = query.trim().toLowerCase();
@@ -87,8 +90,8 @@ export function CommandPaletteDemo({ theme }: CommandPaletteDemoProps) {
       return;
     }
 
-    const timer = window.setTimeout(() => setToastMessage(null), 2200);
-    return () => window.clearTimeout(timer);
+    const timer = globalThis.setTimeout(() => setToastMessage(null), 2200);
+    return () => globalThis.clearTimeout(timer);
   }, [toastMessage]);
 
   useEffect(() => {
@@ -104,8 +107,8 @@ export function CommandPaletteDemo({ theme }: CommandPaletteDemoProps) {
       }
     }
 
-    window.addEventListener("keydown", onGlobalKeyDown);
-    return () => window.removeEventListener("keydown", onGlobalKeyDown);
+    globalThis.addEventListener("keydown", onGlobalKeyDown);
+    return () => globalThis.removeEventListener("keydown", onGlobalKeyDown);
   }, []);
 
   return (
@@ -131,10 +134,9 @@ export function CommandPaletteDemo({ theme }: CommandPaletteDemoProps) {
 
       {isOpen ? (
         <div className={`fixed inset-0 z-40 flex items-start justify-center px-4 pt-28 ${t.overlayCommand}`}>
-          <div
+          <dialog
+            open
             className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl"
-            role="dialog"
-            aria-modal="true"
             aria-labelledby="command-palette-title"
           >
             <h4 id="command-palette-title" className="sr-only">
@@ -176,28 +178,18 @@ export function CommandPaletteDemo({ theme }: CommandPaletteDemoProps) {
               }}
               className="w-full border-b border-slate-200 px-4 py-3 text-sm text-slate-900 outline-none"
               placeholder="Search commands"
-              role="combobox"
-              aria-controls="command-palette-list"
-              aria-expanded="true"
-              aria-activedescendant={
-                filteredCommands[boundedIndex]
-                  ? `command-option-${filteredCommands[boundedIndex].id}`
-                  : undefined
-              }
             />
-            <ul id="command-palette-list" className="max-h-72 overflow-y-auto p-2" role="listbox">
+            <ul id="command-palette-list" className="max-h-72 overflow-y-auto p-2">
               {filteredCommands.length === 0 ? (
                 <li className="rounded-lg px-3 py-2 text-sm text-slate-500">No matching commands</li>
               ) : (
                 filteredCommands.map((item, index) => {
                   const isSelected = index === boundedIndex;
                   return (
-                    <li key={item.id} role="presentation">
+                    <li key={item.id}>
                       <button
                         id={`command-option-${item.id}`}
                         type="button"
-                        role="option"
-                        aria-selected={isSelected}
                         onClick={() => selectCommand(index)}
                         className={`flex w-full items-center justify-between rounded-lg px-3 py-2 text-left ${
                           isSelected ? "bg-sky-50" : "hover:bg-slate-100"
@@ -216,7 +208,7 @@ export function CommandPaletteDemo({ theme }: CommandPaletteDemoProps) {
                 })
               )}
             </ul>
-          </div>
+          </dialog>
         </div>
       ) : null}
 
