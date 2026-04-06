@@ -6,6 +6,11 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import type { UiTheme } from "@/components/ui-patterns";
 import "./globals.css";
 
+function getThemeByClock(date: Date): UiTheme {
+  const hour = date.getHours();
+  return hour >= 6 && hour < 18 ? "sky" : "sunset";
+}
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -27,9 +32,26 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const cookieStore = await cookies();
-  const cookieTheme = cookieStore.get("ui-theme")?.value;
-  const initialTheme: UiTheme =
-    cookieTheme === "sunset" || cookieTheme === "dark" ? cookieTheme : "sky";
+  const cookieThemeMode = cookieStore.get("ui-theme")?.value;
+  const cookieResolvedTheme = cookieStore.get("ui-theme-resolved")?.value;
+
+  const initialThemeMode =
+    cookieThemeMode === "sky" || cookieThemeMode === "sunset" || cookieThemeMode === "auto"
+      ? cookieThemeMode
+      : "auto";
+
+  let initialTheme: UiTheme;
+  if (
+    cookieResolvedTheme === "sky" ||
+    cookieResolvedTheme === "sunset" ||
+    cookieResolvedTheme === "dark"
+  ) {
+    initialTheme = cookieResolvedTheme;
+  } else if (initialThemeMode === "sky" || initialThemeMode === "sunset") {
+    initialTheme = initialThemeMode;
+  } else {
+    initialTheme = getThemeByClock(new Date());
+  }
 
   return (
     <html
@@ -38,7 +60,7 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <ThemeProvider initialTheme={initialTheme}>
+        <ThemeProvider initialTheme={initialTheme} initialThemeMode={initialThemeMode}>
           <div className="pointer-events-none fixed right-4 top-4 z-50">
             <div className="pointer-events-auto">
               <ThemeToggle />
