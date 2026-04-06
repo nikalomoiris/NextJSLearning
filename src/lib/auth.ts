@@ -114,6 +114,36 @@ export async function authenticateCredentials(username: string, password: string
   return { id: row.id, username: row.username };
 }
 
+export async function findOrCreateSsoUser(preferredUsername: string) {
+  const normalizedUsername = preferredUsername.trim().toLowerCase();
+  if (!normalizedUsername) {
+    throw new Error("SSO user is missing a valid username.");
+  }
+
+  const existingUser = database
+    .prepare("SELECT id, username FROM users WHERE username = ?")
+    .get(normalizedUsername) as { id: number; username: string } | undefined;
+
+  if (existingUser) {
+    return existingUser;
+  }
+
+  const passwordRecord = createPasswordRecord(randomBytes(24).toString("hex"));
+  database
+    .prepare("INSERT OR IGNORE INTO users (username, password_hash, password_salt) VALUES (?, ?, ?)")
+    .run(normalizedUsername, passwordRecord.hash, passwordRecord.salt);
+
+  const createdOrExistingUser = database
+    .prepare("SELECT id, username FROM users WHERE username = ?")
+    .get(normalizedUsername) as { id: number; username: string } | undefined;
+
+  if (!createdOrExistingUser) {
+    throw new Error("Unable to create SSO user account.");
+  }
+
+  return createdOrExistingUser;
+}
+
 export async function createSessionToken(userId: number) {
   cleanupExpiredSessions();
 

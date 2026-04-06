@@ -14,12 +14,12 @@ export default function AuthPage() {
           Authentication Lesson
         </p>
         <h1 className="mt-3 text-3xl font-semibold tracking-tight text-(--ui-title) sm:text-5xl">
-          Login, session cookies, and protected data
+          Credentials + SSO, session cookies, and protected data
         </h1>
         <p className="mt-4 max-w-3xl text-base text-(--ui-text) sm:text-lg">
-          This lesson demonstrates the core auth flow: submit credentials, set a
-          server-side cookie, verify session state on each request, and protect a
-          route by checking auth before returning data.
+          This lesson demonstrates two auth entry points: local credentials and
+          Google SSO. Both flows end in the same server-managed session cookie that
+          is verified on each protected request.
         </p>
         <p className="mt-3 max-w-3xl text-sm text-(--ui-muted)">
           Server-side guards now protect <span className="font-semibold">/database</span> and{" "}
@@ -35,6 +35,8 @@ export default function AuthPage() {
         >
           <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-700">
             <li>POST /api/auth/login checks credentials from SQLite and sets an httpOnly cookie.</li>
+            <li>GET /api/auth/sso/google/start redirects to Google with a CSRF state value.</li>
+            <li>GET /api/auth/sso/google/callback exchanges OAuth code and creates local session.</li>
             <li>GET /api/auth/session reads the cookie and verifies the session in SQLite.</li>
             <li>GET /api/auth/secret returns data only when session validation passes.</li>
             <li>POST /api/auth/logout revokes the session record and clears the cookie.</li>

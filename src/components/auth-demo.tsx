@@ -23,6 +23,8 @@ export function AuthDemo() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectPath = searchParams.get("redirect");
+  const ssoResult = searchParams.get("sso");
+  const ssoError = searchParams.get("sso_error");
   const [session, setSession] = useState<SessionResponse>({
     authenticated: false,
     user: null,
@@ -65,6 +67,17 @@ export function AuthDemo() {
 
     void bootstrap();
   }, []);
+
+  useEffect(() => {
+    if (ssoError) {
+      setStatus(`SSO error: ${ssoError}`);
+      return;
+    }
+
+    if (ssoResult === "success") {
+      setStatus("SSO login successful.");
+    }
+  }, [ssoError, ssoResult]);
 
   async function login(event: { preventDefault(): void }) {
     // Login button flow:
@@ -147,6 +160,13 @@ export function AuthDemo() {
     }
   }
 
+  function loginWithGoogle() {
+    setStatus("Redirecting to Google SSO...");
+    const nextRedirect = redirectPath?.startsWith("/") ? redirectPath : "/auth";
+    const params = new URLSearchParams({ redirect: nextRedirect });
+    globalThis.location.href = `/api/auth/sso/google/start?${params.toString()}`;
+  }
+
   return (
     <div className="space-y-6">
       {redirectPath?.startsWith("/") ? (
@@ -166,6 +186,17 @@ export function AuthDemo() {
       </div>
 
       <form onSubmit={login} className="grid gap-3 rounded-2xl border border-(--ui-border) bg-(--ui-surface) p-4">
+        <button
+          type="button"
+          onClick={loginWithGoogle}
+          disabled={loading}
+          className="rounded-xl border border-(--ui-accent-border) bg-(--ui-accent-bg) px-4 py-2 text-sm font-semibold text-(--ui-title) disabled:opacity-50"
+        >
+          Continue with Google SSO
+        </button>
+
+        <p className="text-xs text-(--ui-muted)">Or use local demo credentials below.</p>
+
         <label className="grid gap-1 text-sm text-(--ui-text)">
           <span>Username</span>
           <input

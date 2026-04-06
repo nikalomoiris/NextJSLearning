@@ -62,8 +62,26 @@ Open [http://localhost:3000](http://localhost:3000).
 10. **Authentication flow fundamentals**
 	- `src/app/auth/page.tsx` gives an interactive login/session/logout playground.
 	- `src/app/api/auth/*/route.ts` shows login, session check, protected endpoint, and logout handlers.
+	- `src/app/api/auth/sso/google/*/route.ts` shows a basic Google OIDC SSO flow.
 	- `src/lib/auth.ts` demonstrates SQLite-backed users, hashed passwords, and revocable server sessions.
 	- Server-side page guards and Route Handlers protect selected routes and data endpoints.
+
+## Google SSO setup (optional)
+
+To enable the SSO button on the auth page, configure these environment variables:
+
+```bash
+GOOGLE_CLIENT_ID=your-google-oauth-client-id
+GOOGLE_CLIENT_SECRET=your-google-oauth-client-secret
+```
+
+In your Google OAuth app configuration, add this redirect URI for local development:
+
+```text
+http://localhost:3000/api/auth/sso/google/callback
+```
+
+If these variables are missing, local username/password login still works and SSO redirects back with a setup error message.
 
 ## Suggested learning order
 
