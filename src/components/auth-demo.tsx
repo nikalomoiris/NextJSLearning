@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 
 type SessionResponse = {
@@ -29,7 +29,7 @@ export function AuthDemo() {
   });
   const [form, setForm] = useState<LoginFormState>({
     username: "student",
-    password: "password123",
+    password: "",
   });
   const [status, setStatus] = useState("Checking session...");
   const [protectedData, setProtectedData] = useState<string[]>([]);
@@ -66,7 +66,7 @@ export function AuthDemo() {
     void bootstrap();
   }, []);
 
-  async function login(event: FormEvent<HTMLFormElement>) {
+  async function login(event: { preventDefault(): void }) {
     // Login button flow:
     // 1) send credentials -> 2) server sets cookie -> 3) re-check session -> 4) optional redirect.
     event.preventDefault();
@@ -125,7 +125,7 @@ export function AuthDemo() {
 
   async function readProtectedData() {
     // This demonstrates authorization: the same endpoint returns 401 or data
-    // depending on whether the cookie contains a valid signed session.
+    // depending on whether the cookie maps to a valid server session.
     setLoading(true);
     setStatus("Requesting protected data from /api/auth/secret...");
 
@@ -167,7 +167,7 @@ export function AuthDemo() {
 
       <form onSubmit={login} className="grid gap-3 rounded-2xl border border-(--ui-border) bg-(--ui-surface) p-4">
         <label className="grid gap-1 text-sm text-(--ui-text)">
-          Username
+          <span>Username</span>
           <input
             value={form.username}
             onChange={(event) =>
@@ -178,7 +178,7 @@ export function AuthDemo() {
         </label>
 
         <label className="grid gap-1 text-sm text-(--ui-text)">
-          Password
+          <span>Password</span>
           <input
             type="password"
             value={form.password}
@@ -190,7 +190,7 @@ export function AuthDemo() {
         </label>
 
         <p className="text-xs text-(--ui-muted)">
-          Demo credentials: student / password123
+          Demo username: student. Password: AUTH_DEMO_PASSWORD or student-demo.
         </p>
 
         <div className="flex flex-wrap gap-2">

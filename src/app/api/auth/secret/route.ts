@@ -23,7 +23,7 @@ export async function GET() {
     protectedData: [
       "Session cookies should be httpOnly so JavaScript cannot read them.",
       "Every protected endpoint should verify auth on the server.",
-      "This demo uses HMAC-signed tokens to detect tampering.",
+      "This demo stores sessions in SQLite so they can be revoked server-side.",
     ],
   });
 }

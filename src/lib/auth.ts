@@ -1,135 +1,167 @@
+import "server-only";
+
+import Database from "better-sqlite3";
+import { randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
 import { SESSION_MAX_AGE_SECONDS } from "@/lib/auth-shared";
 
 export { SESSION_COOKIE_NAME, SESSION_MAX_AGE_SECONDS } from "@/lib/auth-shared";
 
-type SessionPayload = {
-  sub: string;
-  iat: number;
-  exp: number;
+type UserRow = {
+  id: number;
+  username: string;
+  password_hash: string;
+  password_salt: string;
+};
+
+type SessionRow = {
+  username: string;
+  expires_at: number;
 };
 
 export type AuthUser = {
   username: string;
 };
 
-// 1) Every create/verify operation depends on the same secret key.
-function getSigningSecret() {
-  if (process.env.AUTH_DEMO_SECRET) {
-    return process.env.AUTH_DEMO_SECRET;
-  }
+const dataDirectory = join(process.cwd(), "data");
+const databasePath = join(dataDirectory, "learning.sqlite");
 
-  if (process.env.NODE_ENV === "production") {
-    throw new Error("AUTH_DEMO_SECRET is required in production.");
-  }
+mkdirSync(dataDirectory, { recursive: true });
 
-  return "dev-only-secret-change-me";
-}
+const database = new Database(databasePath);
 
-// Helpers below convert between URL-safe base64 and raw bytes.
-// We keep tokens URL-safe because they live in cookies.
-function base64UrlToBytes(value: string) {
-  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
-  const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
-  const binary = atob(padded);
-  const bytes = new Uint8Array(binary.length);
-
-  for (let index = 0; index < binary.length; index += 1) {
-    bytes[index] = binary.charCodeAt(index);
-  }
-
-  return bytes;
-}
-
-function bytesToBase64Url(bytes: Uint8Array) {
-  let binary = "";
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte);
-  }
-
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
-}
-
-async function createSignature(value: string) {
-  // 2) Sign payload bytes with HMAC so tampered tokens can be detected.
-  const key = await crypto.subtle.importKey(
-    "raw",
-    new TextEncoder().encode(getSigningSecret()),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
+database.exec(`
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    password_salt TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
   );
 
-  const signatureBuffer = await crypto.subtle.sign(
-    "HMAC",
-    key,
-    new TextEncoder().encode(value),
+  CREATE TABLE IF NOT EXISTS sessions (
+    id TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
   );
 
-  return bytesToBase64Url(new Uint8Array(signatureBuffer));
+  CREATE INDEX IF NOT EXISTS idx_sessions_expires_at ON sessions(expires_at);
+  CREATE INDEX IF NOT EXISTS idx_sessions_user_id ON sessions(user_id);
+`);
+
+const defaultDemoUsername = "student";
+const defaultDemoPassword = process.env.AUTH_DEMO_PASSWORD ?? `${defaultDemoUsername}-demo`;
+
+function hashPassword(password: string, salt: Buffer) {
+  const hash = scryptSync(password, salt, 64);
+  return hash.toString("hex");
 }
 
-function safeCompare(a: string, b: string) {
-  // Constant-time style comparison avoids leaking mismatch position via timing.
-  if (a.length !== b.length) {
-    return false;
-  }
-
-  let mismatch = 0;
-  for (let index = 0; index < a.length; index += 1) {
-    mismatch |= a.charCodeAt(index) ^ b.charCodeAt(index);
-  }
-
-  return mismatch === 0;
-}
-
-export async function createSessionToken(username: string) {
-  // 3) Login flow calls this to build "payload.signature".
-  const issuedAt = Math.floor(Date.now() / 1000);
-  const payload: SessionPayload = {
-    sub: username,
-    iat: issuedAt,
-    exp: issuedAt + SESSION_MAX_AGE_SECONDS,
+function createPasswordRecord(password: string) {
+  const salt = randomBytes(16);
+  return {
+    hash: hashPassword(password, salt),
+    salt: salt.toString("hex"),
   };
+}
 
-  const encodedPayload = bytesToBase64Url(new TextEncoder().encode(JSON.stringify(payload)));
-  const signature = await createSignature(encodedPayload);
+function ensureSeedUser() {
+  const existingUser = database
+    .prepare("SELECT id FROM users WHERE username = ?")
+    .get(defaultDemoUsername) as { id: number } | undefined;
 
-  return `${encodedPayload}.${signature}`;
+  if (existingUser) {
+    return;
+  }
+
+  const passwordRecord = createPasswordRecord(defaultDemoPassword);
+  database
+    .prepare("INSERT INTO users (username, password_hash, password_salt) VALUES (?, ?, ?)")
+    .run(defaultDemoUsername, passwordRecord.hash, passwordRecord.salt);
+}
+
+ensureSeedUser();
+
+function cleanupExpiredSessions() {
+  const now = Math.floor(Date.now() / 1000);
+  database.prepare("DELETE FROM sessions WHERE expires_at <= ?").run(now);
+}
+
+export async function authenticateCredentials(username: string, password: string) {
+  const normalizedUsername = username.trim();
+  if (!normalizedUsername || !password) {
+    return null;
+  }
+
+  const row = database
+    .prepare("SELECT id, username, password_hash, password_salt FROM users WHERE username = ?")
+    .get(normalizedUsername) as UserRow | undefined;
+
+  if (!row) {
+    return null;
+  }
+
+  const expectedHash = Buffer.from(row.password_hash, "hex");
+  const actualHash = Buffer.from(hashPassword(password, Buffer.from(row.password_salt, "hex")), "hex");
+
+  if (!timingSafeEqual(expectedHash, actualHash)) {
+    return null;
+  }
+
+  return { id: row.id, username: row.username };
+}
+
+export async function createSessionToken(userId: number) {
+  cleanupExpiredSessions();
+
+  const sessionId = randomBytes(32).toString("hex");
+  const expiresAt = Math.floor(Date.now() / 1000) + SESSION_MAX_AGE_SECONDS;
+
+  database
+    .prepare("INSERT INTO sessions (id, user_id, expires_at) VALUES (?, ?, ?)")
+    .run(sessionId, userId, expiresAt);
+
+  return sessionId;
 }
 
 export async function verifySessionToken(token: string | undefined): Promise<AuthUser | null> {
-  // 4) Protected pages/routes call this on every request.
-  //    Order: parse token -> verify signature -> check expiration -> return user.
   if (!token) {
     return null;
   }
 
-  const [encodedPayload, signature] = token.split(".");
+  cleanupExpiredSessions();
 
-  if (!encodedPayload || !signature) {
+  const row = database
+    .prepare(
+      `
+      SELECT users.username, sessions.expires_at
+      FROM sessions
+      INNER JOIN users ON users.id = sessions.user_id
+      WHERE sessions.id = ?
+    `,
+    )
+    .get(token) as SessionRow | undefined;
+
+  if (!row) {
     return null;
   }
 
-  const expectedSignature = await createSignature(encodedPayload);
-  if (!safeCompare(signature, expectedSignature)) {
+  const now = Math.floor(Date.now() / 1000);
+  if (row.expires_at <= now) {
+    database.prepare("DELETE FROM sessions WHERE id = ?").run(token);
     return null;
   }
 
-  try {
-    const payloadJson = new TextDecoder().decode(base64UrlToBytes(encodedPayload));
-    const payload = JSON.parse(payloadJson) as SessionPayload;
+  return { username: row.username };
+}
 
-    if (!payload.sub || typeof payload.exp !== "number") {
-      return null;
-    }
-
-    const now = Math.floor(Date.now() / 1000);
-    if (payload.exp < now) {
-      return null;
-    }
-
-    return { username: payload.sub };
-  } catch {
-    return null;
+export async function revokeSessionToken(token: string | undefined) {
+  if (!token) {
+    return;
   }
+
+  database.prepare("DELETE FROM sessions WHERE id = ?").run(token);
 }

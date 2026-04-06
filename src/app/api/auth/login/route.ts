@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import {
+  authenticateCredentials,
   createSessionToken,
   SESSION_COOKIE_NAME,
   SESSION_MAX_AGE_SECONDS,
@@ -10,9 +11,6 @@ type LoginBody = {
   password?: string;
 };
 
-const DEMO_USERNAME = "student";
-const DEMO_PASSWORD = "password123";
-
 export async function POST(request: Request) {
   // Login request order:
   // 1) Parse credentials -> 2) validate -> 3) create token -> 4) set cookie -> 5) return JSON.
@@ -20,17 +18,18 @@ export async function POST(request: Request) {
   const username = body.username?.trim() ?? "";
   const password = body.password ?? "";
 
-  if (username !== DEMO_USERNAME || password !== DEMO_PASSWORD) {
+  const user = await authenticateCredentials(username, password);
+  if (!user) {
     return Response.json(
       {
-        error: "Invalid credentials for this demo.",
-        hint: "Use username: student and password: password123",
+        error: "Invalid username or password.",
+        hint: "Try username: student and password: student-demo unless AUTH_DEMO_PASSWORD is configured.",
       },
       { status: 401 },
     );
   }
 
-  const token = await createSessionToken(username);
+  const token = await createSessionToken(user.id);
   const cookieStore = await cookies();
 
   cookieStore.set(SESSION_COOKIE_NAME, token, {
@@ -44,7 +43,7 @@ export async function POST(request: Request) {
 
   return Response.json({
     authenticated: true,
-    user: { username },
-    message: "Logged in. Session cookie set on the server.",
+    user: { username: user.username },
+    message: "Logged in. Server session created and session cookie set.",
   });
 }

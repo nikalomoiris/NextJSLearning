@@ -62,7 +62,7 @@ Open [http://localhost:3000](http://localhost:3000).
 10. **Authentication flow fundamentals**
 	- `src/app/auth/page.tsx` gives an interactive login/session/logout playground.
 	- `src/app/api/auth/*/route.ts` shows login, session check, protected endpoint, and logout handlers.
-	- `src/lib/auth.ts` demonstrates signed cookie session tokens with expiration checks.
+	- `src/lib/auth.ts` demonstrates SQLite-backed users, hashed passwords, and revocable server sessions.
 	- Server-side page guards and Route Handlers protect selected routes and data endpoints.
 
 ## Suggested learning order

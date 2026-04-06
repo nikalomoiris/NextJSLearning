@@ -34,16 +34,16 @@ export default function AuthPage() {
           description="Read these files while testing the buttons in the card on the right."
         >
           <ol className="list-decimal space-y-2 pl-5 text-sm text-slate-700">
-            <li>POST /api/auth/login checks credentials and sets an httpOnly cookie.</li>
-            <li>GET /api/auth/session reads the cookie and verifies its signature.</li>
+            <li>POST /api/auth/login checks credentials from SQLite and sets an httpOnly cookie.</li>
+            <li>GET /api/auth/session reads the cookie and verifies the session in SQLite.</li>
             <li>GET /api/auth/secret returns data only when session validation passes.</li>
-            <li>POST /api/auth/logout clears the cookie on the server response.</li>
-            <li>src/lib/auth.ts is reused by server pages and route handlers as a single auth source of truth.</li>
+            <li>POST /api/auth/logout revokes the session record and clears the cookie.</li>
+            <li>src/lib/auth.ts is reused by server pages and route handlers as one auth source of truth.</li>
           </ol>
           <p className="mt-3 text-xs text-amber-700">
-            Demo warning: credentials are hardcoded for learning. Real apps should use a
-            proper auth provider, password hashing, CSRF protection, and production-grade
-            session storage.
+            Demo warning: this now uses hashed passwords + DB sessions, but it is still a
+            learning setup. Production apps should also add rate limiting, CSRF defenses,
+            email verification, password reset flows, and optional MFA.
           </p>
         </ConceptCard>
 
