@@ -95,6 +95,20 @@ export function CommandPaletteDemo({ theme }: Readonly<CommandPaletteDemoProps>)
   }, [toastMessage]);
 
   useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    const { style } = document.body;
+    const previousOverflow = style.overflow;
+    style.overflow = "hidden";
+
+    return () => {
+      style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
+
+  useEffect(() => {
     function onGlobalKeyDown(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
@@ -133,10 +147,10 @@ export function CommandPaletteDemo({ theme }: Readonly<CommandPaletteDemoProps>)
       </section>
 
       {isOpen ? (
-        <div className={`fixed inset-0 z-40 flex items-start justify-center px-4 pt-28 ${t.overlayCommand}`}>
+        <div className={`fixed inset-0 z-40 flex items-center justify-center px-4 py-8 ${t.overlayCommand}`}>
           <dialog
             open
-            className="w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl"
+            className="relative m-0 w-full max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl"
             aria-labelledby="command-palette-title"
           >
             <h4 id="command-palette-title" className="sr-only">

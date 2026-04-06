@@ -28,6 +28,20 @@ export function ModalToastDemo({ theme }: Readonly<ModalToastDemoProps>) {
   }, [isModalOpen]);
 
   useEffect(() => {
+    if (!isModalOpen) {
+      return;
+    }
+
+    const { style } = document.body;
+    const previousOverflow = style.overflow;
+    style.overflow = "hidden";
+
+    return () => {
+      style.overflow = previousOverflow;
+    };
+  }, [isModalOpen]);
+
+  useEffect(() => {
     if (!toastMessage) {
       return;
     }
@@ -78,7 +92,7 @@ export function ModalToastDemo({ theme }: Readonly<ModalToastDemoProps>) {
         <div className={`fixed inset-0 z-40 flex items-center justify-center px-4 ${t.overlayModal}`}>
           <dialog
             open
-            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+            className="relative m-0 w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
             aria-labelledby={dialogTitleId}
             aria-describedby={dialogDescriptionId}
           >
